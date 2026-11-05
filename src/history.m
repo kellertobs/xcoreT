@@ -3,6 +3,7 @@
 [dsumBdtoo, dsumBdto] = deal(dsumBdto, dsumBdt);
 [dsumMdtoo, dsumMdto] = deal(dsumMdto, dsumMdt);
 [dsumXdtoo, dsumXdto] = deal(dsumXdto, dsumXdt);
+[dsumSdtoo, dsumSdto] = deal(dsumSdto, dsumSdt);
 
 stp = max(1,step/nrh);
 
@@ -14,27 +15,34 @@ HST.dt(stp)   = dt;
 HST.sumB(stp  ) = sum(rho(:)*h*h*1)+eps;  % [kg]
 HST.sumM(stp  ) = sum(  M(:)*h*h*1)+eps;  % [kg]
 HST.sumX(stp  ) = sum(  X(:)*h*h*1)+eps;  % [kg]
+HST.sumS(stp  ) = sum(  S(:)*h*h*1)+eps;  % [kg]
 
 % record expected rates of change by volume change and imposed boundaries layers
-dsumBdt =  sum(qz_advn_X(1,2:end-1)*h*1) - sum(qz_advn_X(end,2:end-1)*h*1) ...
-        +  sum(qz_advn_M(1,2:end-1)*h*1) - sum(qz_advn_M(end,2:end-1)*h*1) ...
-        +  sum(qz_dffn_X(1,2:end-1)*h*1) - sum(qz_dffn_X(end,2:end-1)*h*1) ...
-        +  sum(qz_dffn_M(1,2:end-1)*h*1) - sum(qz_dffn_M(end,2:end-1)*h*1);  % [kg/s]
+dsumSdt =  sum(sum(bnd_S*h*h*1)) ...
+        +  sum(qz_advn_Sx(1,2:end-1)*h*1) - sum(qz_advn_Sx(end,2:end-1)*h*1) ...
+        +  sum(qz_advn_Sm(1,2:end-1)*h*1) - sum(qz_advn_Sm(end,2:end-1)*h*1) ...
+        +  sum(qz_dffn_S (1,2:end-1)*h*1);  % [kg/s]
 dsumMdt =  sum(sum(-Gx*h*h*1)) ...
         +  sum(qz_advn_M(1,2:end-1)*h*1) - sum(qz_advn_M(end,2:end-1)*h*1) ...
-        +  sum(qz_dffn_M(1,2:end-1)*h*1) - sum(qz_dffn_M(end,2:end-1)*h*1);  % [kg/s]
+        +  sum(qz_dffn_M(1,2:end-1)*h*1) - sum(qz_dffn_M(end,2:end-1)*h*1) ...
+        +  sum(qz_dffn_M(1,2:end-1)*h*1);  % [kg/s]
 dsumXdt =  sum(sum( Gx*h*h*1)) ...
         +  sum(qz_advn_X(1,2:end-1)*h*1) - sum(qz_advn_X(end,2:end-1)*h*1) ...
-        +  sum(qz_dffn_X(1,2:end-1)*h*1) - sum(qz_dffn_X(end,2:end-1)*h*1);  % [kg/s]
+        +  sum(qz_dffn_X(1,2:end-1)*h*1) - sum(qz_dffn_X(end,2:end-1)*h*1) ...
+        +  sum(qz_dffn_X(1,2:end-1)*h*1);  % [kg/s]
+dsumBdt = dsumMdt + dsumXdt;
+
 
 if step>=2; HST.DB(stp) = (a2*HST.DB(max(1,stp-1)) + a3*HST.DB(max(1,stp-2)) + (b1*dsumBdt + b2*dsumBdto + b3*dsumBdtoo)*dt)/a1; else; HST.DB(stp) = 0; end  % [kg]
 if step>=2; HST.DM(stp) = (a2*HST.DM(max(1,stp-1)) + a3*HST.DM(max(1,stp-2)) + (b1*dsumMdt + b2*dsumMdto + b3*dsumMdtoo)*dt)/a1; else; HST.DM(stp) = 0; end  % [kg]
 if step>=2; HST.DX(stp) = (a2*HST.DX(max(1,stp-1)) + a3*HST.DX(max(1,stp-2)) + (b1*dsumXdt + b2*dsumXdto + b3*dsumXdtoo)*dt)/a1; else; HST.DX(stp) = 0; end  % [kg]
+if step>=2; HST.DS(stp) = (a2*HST.DS(max(1,stp-1)) + a3*HST.DS(max(1,stp-2)) + (b1*dsumSdt + b2*dsumSdto + b3*dsumSdtoo)*dt)/a1; else; HST.DS(stp) = 0; end  % [kg]
 
 % record conservation error of mass M, heat S, components C
 HST.EB(stp  ) = (HST.sumB(stp) - HST.DB(stp) - HST.sumB(1))./HST.sumB(1);  % [kg/kg]
 HST.EM(stp  ) = (HST.sumM(stp) - HST.DM(stp) - HST.sumM(1))./HST.sumB(1);  % [kg/kg]
 HST.EX(stp  ) = (HST.sumX(stp) - HST.DX(stp) - HST.sumX(1))./HST.sumB(1);  % [kg/kg]
+HST.ES(stp  ) = (HST.sumS(stp) - HST.DS(stp) - HST.sumS(1))./HST.sumS(1);  % [kg/kg]
 
 % record variable and coefficient diagnostics
 HST.x(stp,1) = min(x(:));
@@ -133,7 +141,7 @@ HST.etat(stp,3) = max(etat(:));
 HST.qheat(stp,1) = abs(sum((Tbnd(1)-T(:)).*rho(:).*cP./(tautop + dt).*topshape(:).*h^2)/L);
 HST.qheat(stp,2) = abs(sum((Tbnd(2)-T(:)).*rho(:).*cP./(tautop + dt).*botshape(:).*h^2)/L);
 
-HST.Nu(stp,1)    = HST.qheat(stp,1) / (kT.*rhom0.*cP.*abs(mean(T(1,:))-mean(T(2,:)))/D);
+HST.Nu(stp,1)    = HST.qheat(stp,1) / (kT.*rhom0.*cP.*(mean(Tp(end,:))-mean(Tp(1,:)))/D);
 
 % time-averaged diagnostics
 stp0 = round((1./stp.^10 + 1./(30 + (stp-30)*0.75).^10).^-(1/10));

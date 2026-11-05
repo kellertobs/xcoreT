@@ -57,9 +57,10 @@ fReL0 = double(fReL0);
 % diffusivities
 eII0    =  W0/D0;
 ke0     =  eII0*L0^2;
+eII0    =  fReL0*W0/D0;
 ks0     =  w0*l0;
-kx0     =  ks0 + fReL0*ke0;
-kT0     =  kT  + fReL0*ke0;
+kx0     =  ks0 + ke0;
+kT0     =  kT  + ke0;
 
 % times
 tW0     =  D/W0;
@@ -74,15 +75,15 @@ dt0     =  min([(h0/2)^2/kx0 , (h0/2)/(W0+w0)]);
 taue0   =  L0/W0;
 taus0   =  l0/w0;
 St0     =  txi0/taue0;
-xie0    =  Xi*sqrt(     fReL0*ke0/taue0);
-xix0    =  Xi*sqrt(chi0*fReL0*ke0/taue0*St0/(1+St0^2));
-xis0    =  Xi*sqrt(chi0*      ks0/taus0);
+xie0    =  Xi*sqrt(     ke0/taue0);
+xix0    =  Xi*sqrt(chi0*ke0/taue0*St0/(1+St0^2));
+xis0    =  Xi*sqrt(chi0*ks0/taus0);
 
 % phase change rate
 G0      =  Da*rho0/t0*D/D0;
 
 % viscosities, stress/pressure
-etae0   =  fReL0*ke0*rho0;
+etae0   =        ke0*rho0;
 etat0   =  fRel0*ks0*rho0;
 p0      =  (eta0+etae0)*eII0;
 
@@ -146,7 +147,7 @@ if ndm_op
     kssc  = ks0;  kun = '1';
     kesc  = ke0; 
     kxsc  = kx0;
-    kTsc  = kT;
+    kTsc  = kT0;
     xiesc = xie0;  xieun = '1';
     xissc = xis0;  xisun = '1';
     xixsc = xix0;  xixun = '1';

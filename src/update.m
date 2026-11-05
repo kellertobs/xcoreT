@@ -75,12 +75,17 @@ Tliq(2:end,:) = Tliq(1,:) + repmat(cumsum(0.75*clap(2:end-1).*rhoref(2:end-1).*g
 xq   = max(0,min(1,(T-Tliq)./(Tsol-Tliq)));
 mq   = 1-x;
 
+% get T-dependent phase viscosities
+etam = etam0.*exp(Ea./8.314.*(1./T-1./T0));
+etax = etax0.*exp(Ea./8.314.*(1./T-1./T0));
+
 % get coefficient contrasts
-kv = [etax0;etam0];
-Mv = [etax0;etam0].'./[etax0;etam0];
+kv = permute(cat(3,etax,etam),[3,1,2]);
+Mv = permute(repmat(kv,1,1,1,2),[4,1,2,3])./permute(repmat(kv,1,1,1,2),[1,4,2,3]);
 
 % get permission weights
-ff = permute(cat(3,chi,mu ),[3,1,2]);
+dd = max(eps^0.5,min(1-eps^0.5,permute(cat(3,d0 ,d0),[3,1,2])));
+ff = max(eps^0.5,min(1-eps^0.5,permute(cat(3,chi,mu),[3,1,2])));
 FF = permute(repmat(ff,1,1,1,2),[4,1,2,3]);
 Sf = (FF./BB).^(1./CC);  Sf = Sf./sum(Sf,2);
 Xf = sum(AA.*Sf,2).*FF + (1-sum(AA.*Sf,2)).*Sf;
@@ -127,13 +132,15 @@ xie  = sqrt(((xiew(1:end-1,2:end-1)+xiew(2:end,2:end-1))/2).^2 ...
           + ((xieu(2:end-1,1:end-1)+xieu(2:end-1,2:end))/2).^2);           % eddy noise flux magnitude
 
 % update diffusion parameters
-ke    = eII.*L0.^2;                                                        % turbulent eddy diffusivity
-ks    = vx .*l0;                                                           % segregation diffusivity
-kx    = (ks + fReL.*ke);                                                   % regularised particle diffusivity 
-kTe   = kT + fReL.*ke;                                                     % regularised thermal diffusivity
+ke    = (ke + eII.*L0.^2 .* fReL)/2;                                                % turbulent eddy diffusivity
+% ks    = vx .*l0;                                                         % segregation diffusivity
+% kx    = (ks + fReL.*ke);                                                 % regularised particle diffusivity 
+% kTe   = kT + fReL.*ke;                                                   % regularised thermal diffusivity
+ks    = (ks + vx .*l0)/2;                                                           % xtl segregation diffusivity
+kx    = ke + ks;
 
 % update viscosities
-etae  = fReL.*ke.*rho;                                                     % eddy viscosity
+etae  = ke.*rho;                                                           % eddy viscosity
 etai  = etamix + etae;                                                     % effective viscosity
 
 etat  = fRel.*ks.*rho;                                                     % turbulent drag viscosity

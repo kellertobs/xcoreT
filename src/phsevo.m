@@ -9,8 +9,13 @@ tic;
 [advn_Sm,qz_advn_Sm,qx_advn_Sm] = advect(M.*sm,Um(2:end-1,:),Wm(:,2:end-1),h,{ADVN,''},[1,2],BCA);
 
 % phase diffusion rates and fluxes
-[dffn_S ,qz_dffn_S ,qx_dffn_S ] = diffus(T ,      kT.*rho.*cP./T,h,[1,2],BCD);
-[dffn_Se,qz_dffn_Se,qx_dffn_Se] = diffus(Tp,fReL.*ke.*rho.*cP./T,h,[1,2],BCD);
+[diff_ST,qz_dffn_ST,qx_dffn_ST] = diffus(T    ,kT.*rho.*cP./T,h,[1,2],BCD);
+[diff_Sm,qz_dffn_Sm,qx_dffn_Sm] = diffus(m.*sm,rho.*ke       ,h,[1,2],BCD);
+[diff_Sx,qz_dffn_Sx,qx_dffn_Sx] = diffus(x.*sx,rho.*ke       ,h,[1,2],BCD);
+
+diff_S    =    diff_ST +    diff_Sm +    diff_Sx;
+qz_dffn_S = qz_dffn_ST + qz_dffn_Sm + qz_dffn_Sx;
+qx_dffn_S = qx_dffn_ST + qx_dffn_Sm + qx_dffn_Sx;
 
 % boundary cooling rate
 switch cooling_mode
@@ -26,7 +31,7 @@ if ~isnan(Tbnd(1)); bnd_S = bnd_S + (Tbnd(1)-T).*rho.*cP./(T+273.15)./(tautop + 
 if ~isnan(Tbnd(2)); bnd_S = bnd_S + (Tbnd(2)-T).*rho.*cP./(T+273.15)./(taubnd + dt).*botshape; end
 
 % total rates of change
-dSdt  = - advn_Sx - advn_Sm + dffn_S + dffn_Se + bnd_S;
+dSdt  = - advn_Sx - advn_Sm + diff_S + bnd_S;
 
 % residual of phase density evolution
 res_S = (a1*S-a2*So-a3*Soo) - (b1*dSdt + b2*dSdto + b3*dSdtoo)*dt;
@@ -47,6 +52,10 @@ sm  = si(:,:,1);  sx  = si(:,:,2);
 [advn_X,qz_advn_X,qx_advn_X] = advect(X,Ux(2:end-1,:),Wx(:,2:end-1),h,{ADVN,''},[1,2],BCA);
 [advn_M,qz_advn_M,qx_advn_M] = advect(M,Um(2:end-1,:),Wm(:,2:end-1),h,{ADVN,''},[1,2],BCA);
 advn_rho = advn_X+advn_M;
+
+% phase diffusion rates and fluxes
+[diff_X,qz_dffn_X,qx_dffn_X] = diffus(x,rho.*ke,h,[1,2],BCD);
+[diff_M,qz_dffn_M,qx_dffn_M] = diffus(m,rho.*ke,h,[1,2],BCD);
 
 % boundary phase change rate
 Gx  = (xq-x).*rho./(taurct + 3*dt);

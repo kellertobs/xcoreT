@@ -170,18 +170,18 @@ x   = zeros(Nz,Nx);
 m   =  ones(Nz,Nx);
 
 % reference temperature and pressure
-T0  = Tsol0;
+T0  = Tliq0;
 P0  = Ptop;
 
 % initialise velocity-pressure fields
 U   =  zeros(Nz+2,Nx+1);  UBG = U; upd_U = 0*U; 
-W   =  zeros(Nz+1,Nx+2);  WBG = W; wx = 0.*W; wm = 0.*W; wx0 = 0.*W; wxo = wx; upd_W = 0*W; Mx = 0*wx(:,2:end-1); 
+W   =  zeros(Nz+1,Nx+2);  WBG = W; wx = 0.*W; wm = 0.*W; wxo = wx; upd_W = 0*W; Mx = 0*wx(:,2:end-1); 
 P   =  zeros(Nz+2,Nx+2);
 SOL = [W(:);U(:);P(:)];
 
 % initialise auxiliary fields
-Wx  = W;  Ux = U;  wx = W;  xiw = W;  qz_advn_X = W;  qz_advn_M = W;  qz_dffn_X = W;  qz_dffn_M = W;
-Wm  = W;  Um = U;  ux = U;  xiu = U;  qx_advn_X = W;  qx_advn_M = W;  qx_dffn_X = W;  qx_dffn_M = W;
+Wx  = W;  Ux = U;  wx = W;  xiw = W;  qz_advn_X = W;  qz_advn_M = W;  qz_advn_Sx = W;  qz_advn_Sm = W;  qz_dffn_X = W;  qz_dffn_M = W;  qz_dffn_S = W;
+Wm  = W;  Um = U;  ux = U;  xiu = U;  
 
 Div_V  = 0.*x;  advn_rho = 0.*x;  advn_X = 0.*x; advn_M = 0.*x; drhodt = 0.*x;  drhodto = drhodt; 
 xis    = 0.*x;  xie = 0.*x;
@@ -191,6 +191,7 @@ eta    = etam0 + zeros(Nz,Nx);
 etas   = etam0 + zeros(Nz,Nx);
 MFS    = 0.*x; 
 ke     = 0.*x;
+ks     = 0.*x;
 Pref   = 1e5;
 rho    = (x./rhox0 + m./rhom0).^-1;
 Pt     = Ptop + rho.*g0.*ZZ;  Pl = Pt;  Pto = Pt; Ptoo = Pt;
@@ -215,13 +216,17 @@ Tliq = Tliq0 + (0.75*(1/rhom0-1./rhox0)./Dsm.*rhom0.*g0.*ZZ);
 Tsol = Tsol0 + (     (1/rhom0-1./rhox0)./Dsm.*rhom0.*g0.*ZZ);
 Tp   = Tliq0 .* (1+dTr.*rp/T0+dTg.*gp/T0);
 T    = (Tp+273.15).*exp(aT./rho./cP.*(Pt-P0)) - 273.15;
-for i = 1:10
+for i = 1:100
+    % T   = Tliq + dTin.*(1-ZZ./D) + dTr.*rp;
+    % Tp  = (T+273.15)./exp(aT./rho./cP.*(Pt-P0)) - 273.15;
     Tp  = Tp + (max(Tliq(:)+dTin)-max(T(:)));
-    T   = (Tp+273.15).*exp(aT./rho./cP.*(Pt-P0)) - 273.15;
+    T   = (T+273.15).*exp(aT./rho./cP.*(Pt-P0)) - 273.15;
     sm  = cP.*log((Tp+273.15)./(T0+273.15)) + Dsm;
     sx  = cP.*log((Tp+273.15)./(T0+273.15));
     s   =  x.*sx + m.*sm;
     [T ,si] = StoT(T,s,Pt,cat(3,m,x,0.*x),[cP;cP;cP],[aT;aT;aT],[bPm;bPx;bPx],cat(3,rhom0,rhox0,rhox0),[Dsm;0;0],T0,P0);
+
+    T0  = min(T(:));
 
     X = rho.*x;  Xo = X;  res_X = 0.*X;
     M = rho.*m;  Mo = M;  res_M = 0.*M;
@@ -252,7 +257,7 @@ dto  = dt;
 % initialise auxiliary variables 
 dXdt    = 0.*x;   dXdto  = dXdt;
 dMdt    = 0.*m;   dMdto  = dMdt;
-dSdt    = 0.*s;   dSdto  = dSdt;
+dSdt    = 0.*s;   dSdto  = dSdt;  bnd_S = 0.*S;
 drhodt  = 0.*rho; drhodto = drhodt;
 upd_X   = 0.*X;
 upd_MFS = 0.*MFS;
@@ -265,6 +270,7 @@ HST     = [];
 dsumBdt = 0; dsumBdto = 0;
 dsumMdt = 0; dsumMdto = 0;
 dsumXdt = 0; dsumXdto = 0;
+dsumSdt = 0; dsumSdto = 0;
 
 
 % overwrite fields from file if restarting run
@@ -276,7 +282,7 @@ if restart
     end
     if exist(name,'file')
         fprintf('\n  restart from %s \n\n',name);
-        load(name,'U','W','P','x','m','chi','mu','s','T','Tp','S','X','M','dXdt','drhodt','dSdt','Gx','rho','eta','etas','ke','ks','kx','kTe','Ra','ReD','Red','Rc','Noe','Nos','Nox','dt','time','step','MFS','wx','wm','psie','psix','psis','xisw','xisu','xiew','xieu','xixw','xixu');
+        load(name,'U','W','P','x','m','chi','mu','s','T','Tp','S','X','M','dXdt','drhodt','dSdt','Gx','rho','eta','etas','ke','ks','kx','Ra','RaT','ReD','Red','Rc','Noe','Nos','Nox','dt','time','step','MFS','wx','wm','psie','psix','psis','xisw','xisu','xiew','xieu','xixw','xixu');
         name = [outdir,'/',runID,'/',runID,'_HST'];
         load(name,'HST');
 
@@ -284,6 +290,7 @@ if restart
 
         update;
         store;
+        noise;
         output;
 
         time    = time+dt;

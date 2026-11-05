@@ -359,7 +359,8 @@ if ~bnchm
     wm  = -x_w(:,icx)./m_w(:,icx).*wx;
 
     % phase diffusion rates and fluxes
-    [dffn_X,qz_dffn_X,qx_dffn_X] = diffus(chi,kx,h,[1,2],BCD);
+    [dffn_X,qz_dffn_X,qx_dffn_X] = diffus(x,ks,h,[1,2],BCD);
+    % [dffn_X,qz_dffn_X,qx_dffn_X] = diffus(chi,kx,h,[1,2],BCD);
     wdx =  qz_dffn_X;
     udx =  qx_dffn_X;
     wdm = -qz_dffn_X.*x_w(:,icx)./m_w(:,icx);

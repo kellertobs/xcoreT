@@ -12,7 +12,7 @@ resnorm  = 1;
 tol      = 1e-9;
 max_iter = 100;
 iter     = 0;
-T        = T+273.15;
+T        = T +273.15;
 T0       = T0+273.15;
 
 while resnorm >= tol && iter < max_iter

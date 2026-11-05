@@ -14,9 +14,9 @@ taus = l0./(vx+eps);
 St   = txi0./taue;
 
 % noise flux amplitudes
-sge = Xi * sqrt(     fReL.*ke./taue);                 % eddy mixture noise speed
-sgx = Xi * sqrt(chi.*fReL.*ke./taue.*St./(1+St.^2));  % eddy crystal noise speed
-sgs = Xi * sqrt(chi.*      ks./taus);                 % settling noise speed
+sge = Xi * sqrt(     ke./taue);                 % eddy mixture noise speed
+sgx = Xi * sqrt(chi.*ke./taue.*St./(1+St.^2));  % eddy crystal noise speed
+sgs = Xi * sqrt(chi.*ks./taus);                 % settling noise speed
 
 % Ornstein–Uhlenbeck time update for evolving noise
 taue = (1./taue + 1./(1e2*dt)).^-1 + dt;

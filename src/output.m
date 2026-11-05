@@ -239,16 +239,16 @@ title(['Velocity [',wpun,']'],TX{:},FS{1},14);
 subplot(1,5,4)
 semilogx(geomean(ke./kesc,2),Zc./ssc,'LineWidth',1.5,'Color',CL(1,:)); axis ij tight; box on; hold on
 semilogx(geomean(ks./kssc,2),Zc./ssc,'LineWidth',1.5,'Color',CL(2,:));
-semilogx(geomean(kx./kxsc,2),Zc./ssc,'LineWidth',1.5,'Color',CL(3,:));
-semilogx(geomean(kTe./kTsc,2),Zc./ssc,'LineWidth',1.5,'Color',CL(4,:));
+semilogx(geomean(kx./kxsc,2),Zc./ssc,'-.','LineWidth',1.5,'Color',CL(3,:));
+semilogx(geomean((kT+ke)./kTsc,2),Zc./ssc,'--','LineWidth',1.5,'Color',CL(4,:));
 semilogx(min(ke./kesc,[],2),Zc./ssc,':','LineWidth',0.75,'Color',CL(1,:));
 semilogx(max(ke./kesc,[],2),Zc./ssc,':','LineWidth',0.75,'Color',CL(1,:));
 semilogx(min(ks./kssc,[],2),Zc./ssc,':','LineWidth',0.75,'Color',CL(2,:));
 semilogx(max(ks./kssc,[],2),Zc./ssc,':','LineWidth',0.75,'Color',CL(2,:));
 semilogx(min(kx./kxsc,[],2),Zc./ssc,':','LineWidth',0.75,'Color',CL(3,:));
 semilogx(max(kx./kxsc,[],2),Zc./ssc,':','LineWidth',0.75,'Color',CL(3,:));
-semilogx(min(kTe./kTsc,[],2),Zc./ssc,':','LineWidth',0.75,'Color',CL(4,:));
-semilogx(max(kTe./kTsc,[],2),Zc./ssc,':','LineWidth',0.75,'Color',CL(4,:));
+semilogx(min((kT+ke)./kTsc,[],2),Zc./ssc,':','LineWidth',0.75,'Color',CL(4,:));
+semilogx(max((kT+ke)./kTsc,[],2),Zc./ssc,':','LineWidth',0.75,'Color',CL(4,:));
 
 set(gca,TL{:},FS{:})
 legend('$\kappa_e$','$\kappa_s$','$\kappa_x$','$\kappa_T$',TX{:},TS{:},'Location','east')
@@ -372,9 +372,9 @@ if save_op && ~restart
     print(fh14,name,'-dpng','-r300','-image');
 
     name = [outdir,'/',runID,'/',runID,'_',num2str(floor(step/nop))];
-    save(name,'U','W','P','x','m','chi','mu','s','T','Tp','S','X','M','dXdt','drhodt','dSdt','Gx','rho','eta','etas','ke','ks','kx','kTe','Ra','ReD','Red','Rc','Noe','Nos','Nox','dt','time','step','MFS','wx','wm','psie','psix','psis','xisw','xisu','xiew','xieu','xixw','xixu');
+    save(name,'U','W','P','x','m','chi','mu','s','T','Tp','S','X','M','dXdt','drhodt','dSdt','Gx','rho','eta','etas','ke','ks','kx','Ra','RaT','ReD','Red','Rc','Noe','Nos','Nox','dt','time','step','MFS','wx','wm','psie','psix','psis','xisw','xisu','xiew','xieu','xixw','xixu');
     name = [outdir,'/',runID,'/',runID,'_cont'];
-    save(name,'U','W','P','x','m','chi','mu','s','T','Tp','S','X','M','dXdt','drhodt','dSdt','Gx','rho','eta','etas','ke','ks','kx','kTe','Ra','ReD','Red','Rc','Noe','Nos','Nox','dt','time','step','MFS','wx','wm','psie','psix','psis','xisw','xisu','xiew','xieu','xixw','xixu');
+    save(name,'U','W','P','x','m','chi','mu','s','T','Tp','S','X','M','dXdt','drhodt','dSdt','Gx','rho','eta','etas','ke','ks','kx','Ra','RaT','ReD','Red','Rc','Noe','Nos','Nox','dt','time','step','MFS','wx','wm','psie','psix','psis','xisw','xisu','xiew','xieu','xixw','xixu');
     name = [outdir,'/',runID,'/',runID,'_HST'];
     save(name,'HST');
 
