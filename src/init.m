@@ -153,6 +153,8 @@ switch cooling
         botshape  = exp((-(D-ZZ))/bnd_w);
 end
 bndtaperw = (1 - (exp((-ZZw)/l0h) + exp(-(D-ZZw)/l0h)).*(1-open_sgr));
+bndtapers = (1 - (exp((-ZZ+h/2)/l0h) + exp(-(D-ZZ-h/2)/l0h)).*(1-open_sgr));
+bndtapere = (1 - (exp((-ZZ+h/2)/L0h) + exp(-(D-ZZ-h/2)/L0h)).*(1-open_cnv));
 
 % set specified boundaries to no slip, else to free slip
 sds        = -1;
