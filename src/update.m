@@ -132,11 +132,11 @@ xie  = sqrt(((xiew(1:end-1,2:end-1)+xiew(2:end,2:end-1))/2).^2 ...
           + ((xieu(2:end-1,1:end-1)+xieu(2:end-1,2:end))/2).^2);           % eddy noise flux magnitude
 
 % update diffusion parameters
-ke    = (ke + eII.*L0.^2 .* fReL)/2;                                                % turbulent eddy diffusivity
+ke    = (ke + eII.*L0.^2 .* fReL)/2 + kmin;                                                % turbulent eddy diffusivity
 % ks    = vx .*l0;                                                         % segregation diffusivity
 % kx    = (ks + fReL.*ke);                                                 % regularised particle diffusivity 
 % kTe   = kT + fReL.*ke;                                                   % regularised thermal diffusivity
-ks    = (ks + vx .*l0)/2;                                                           % xtl segregation diffusivity
+ks    = (ks + vx .*l0)/2 + kmin;                                                           % xtl segregation diffusivity
 kx    = ke + ks;
 
 % update viscosities

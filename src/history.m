@@ -141,7 +141,12 @@ HST.etat(stp,3) = max(etat(:));
 HST.qheat(stp,1) = abs(sum((Tbnd(1)-T(:)).*rho(:).*cP./(tautop + dt).*topshape(:).*h^2)/L);
 HST.qheat(stp,2) = abs(sum((Tbnd(2)-T(:)).*rho(:).*cP./(tautop + dt).*botshape(:).*h^2)/L);
 
-HST.Nu(stp,1)    = HST.qheat(stp,1) / (kT.*rhom0.*cP.*(mean(Tp(end,:))-mean(Tp(1,:)))/D);
+switch cooling_mode
+    case 'radiative'
+        HST.Nu(stp,1)    = HST.qheat(stp,1) / (kT.*rhom0.*cP.*(mean(Tp(end,:))-mean(Tp(1,:)))/D);
+    case 'conductive'
+        HST.Nu(stp,1)    = HST.qheat(stp,1) / (kT.*rhom0.*cP.*(mean(Tp(round(Nz/2),:))-mean(Tp(1,:)))/D*2);
+end
 
 % time-averaged diagnostics
 stp0 = round((1./stp.^10 + 1./(30 + (stp-30)*0.75).^10).^-(1/10));
