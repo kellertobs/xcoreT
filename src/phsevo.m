@@ -20,7 +20,7 @@ qx_dffn_S = qx_dffn_ST + qx_dffn_Sm + qx_dffn_Sx;
 % boundary cooling rate
 switch cooling_mode
     case 'radiative'
-        tautop = abs(sum((Tbnd(1)-T(:)).*rho(:).*cP(:).*topshape(:).*h^2)./sum(5.67e-8.*(T(1,:)+273.15).^4.*h))/atmos_blanket; % radiative cooling
+        tautop = abs(sum((Tbnd(1)-T(:)).*rho(:).*cP(:).*topshape(:).*h^2)./sum(5.67e-8.*(T(1,:)+273.15).^4.*h))*atmos_blanket; % radiative cooling
         taubnd = 1e32*tautop;
 
     case 'conductive'
@@ -54,10 +54,6 @@ sm  = si(:,:,1);  sx  = si(:,:,2);
 [advn_X,qz_advn_X,qx_advn_X] = advect(X,Ux(2:end-1,:),Wx(:,2:end-1),h,{ADVN,''},[1,2],BCA);
 [advn_M,qz_advn_M,qx_advn_M] = advect(M,Um(2:end-1,:),Wm(:,2:end-1),h,{ADVN,''},[1,2],BCA);
 advn_rho = advn_X+advn_M;
-
-% phase diffusion rates and fluxes
-[diff_X,qz_dffn_X,qx_dffn_X] = diffus(x,rho.*ke,h,[1,2],BCD);
-[diff_M,qz_dffn_M,qx_dffn_M] = diffus(m,rho.*ke,h,[1,2],BCD);
 
 % boundary phase change rate
 Gx  = (xq-x).*rho./(taurct + 3*dt);

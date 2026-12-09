@@ -236,7 +236,7 @@ for i = 1:100
 
     switch cooling_mode
         case 'radiative'
-            tautop = abs(sum((Tbnd(1)-T(:)).*rho(:).*cP(:).*topshape(:).*h^2)./sum(5.67e-8.*(T(1,:)+273.15).^4.*h))/atmos_blanket; % radiative cooling
+            tautop = abs(sum((Tbnd(1)-T(:)).*rho(:).*cP(:).*topshape(:).*h^2)./sum(5.67e-8.*(T(1,:)+273.15).^4.*h))*atmos_blanket; % radiative cooling
             taubnd = 1e32*tautop;
 
         case 'conductive'
