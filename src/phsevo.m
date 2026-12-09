@@ -20,7 +20,7 @@ qx_dffn_S = qx_dffn_ST + qx_dffn_Sm + qx_dffn_Sx;
 % boundary cooling rate
 switch cooling_mode
     case 'radiative'
-        tautop = abs(sum((Tbnd(1)-T(:)).*rho(:).*cP(:).*topshape(:).*h^2)./sum(5.67e-8.*(T(1,:)+273.15).^4.*h))/atmos_blanket; % radiative cooling
+        tautop = abs(sum((Tbnd(1)-T(:)).*rho(:).*cP(:).*topshape(:).*h^2)./sum(5.67e-8.*(T(1,:)+273.15).^4.*h))*atmos_blanket; % radiative cooling
 
     case 'conductive'
         tautop = taubnd;
