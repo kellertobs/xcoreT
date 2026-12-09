@@ -14,9 +14,9 @@ taus = l0./(vx+eps);
 St   = txi0./taue;
 
 % noise flux amplitudes
-sge = Xi * sqrt(     ke./taue);                 % eddy mixture noise speed
-sgx = Xi * sqrt(chi.*ke./taue.*St./(1+St.^2));  % eddy crystal noise speed
-sgs = Xi * sqrt(chi.*ks./taus);                 % settling noise speed
+sge = Xi * sqrt(     ke./taue)               .*bndtapere;                 % eddy mixture noise speed
+sgx = Xi * sqrt(chi.*ke./taue.*St./(1+St.^2)).*bndtapere;  % eddy crystal noise speed
+sgs = Xi * sqrt(chi.*ks./taus)               .*bndtapers;                 % settling noise speed
 
 % Ornstein–Uhlenbeck time update for evolving noise
 taue = (1./taue + 1./(1e2*dt)).^-1 + dt;
@@ -60,6 +60,7 @@ psis_flt = (psis_flt-mean(psis_flt(:))).*std(psis(:))./(std(psis_flt(:)) + eps) 
 % eddy noise components
 psiec = (psie_flt(icz(1:end-1),icx(1:end-1))+psie_flt(icz(1:end-1),icx(2:end)) ...
       +  psie_flt(icz(2:end  ),icx(1:end-1))+psie_flt(icz(2:end  ),icx(2:end)))/4;
+psiec([1 end],:) = 0;
 xieu  =  ddz(psiec,1); xieu = xieu(icz,:);
 xiew  = -ddx(psiec,1); xiew = xiew(:,icx);
 
