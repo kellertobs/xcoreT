@@ -96,6 +96,8 @@ etaf = kv.*thtv;
 
 % get effective viscosity
 etamix = squeeze(sum(ff.*etaf,1));
+etafx  = squeeze(etaf(1,:,:));
+etafm  = squeeze(etaf(2,:,:));
 
 % update velocity divergence
 Div_rhoV  = ddz(rhoW,h) + ddx(rhoU,h);                                      % get mass flux divergence
@@ -144,7 +146,7 @@ etae  = ke.*rho;                                                           % edd
 etai  = etamix + etae;                                                     % effective viscosity
 
 etat  = fRel.*ks.*rho;                                                     % turbulent drag viscosity
-etasi = etamix + etat;                                                     % effective drag viscosity   
+etasi = etafx + etat;                                                     % effective drag viscosity   
 
 % limit total viscosity contrast
 etamax = min(etai(:)).*etacntr;
@@ -154,14 +156,16 @@ etai   = 1./(1./etamax + 1./etai);
 % etasi  = 1./(1./etamax + 1./etasi);
 
 % iteratively relax viscosity update
-eta  = (etai  + eta )/2;
-etas = (etasi + etas)/2;
+eta   = (etai  + eta )/2;
+etasx = (etasi + etas)/2;
+etasm =  etafm;
 
 % interpolate to staggered nodes
 etaco  = (eta(icz(1:end-1),icx(1:end-1)).*eta(icz(2:end),icx(1:end-1)) ...
        .* eta(icz(1:end-1),icx(2:end  )).*eta(icz(2:end),icx(2:end  ))).^0.25;
 
-etasw = (etas(icz(1:end-1),:).*etas(icz(2:end),:)).^0.5;
+etasxw = (etasx(icz(1:end-1),:).*etasx(icz(2:end),:)).^0.5;
+etasmw = (etafm(icz(1:end-1),:).*etafm(icz(2:end),:)).^0.5;
 
 % update dimensionless numbers
 ReL = V .*L0./(etamix./rho);

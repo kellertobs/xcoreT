@@ -13,7 +13,7 @@ drhodt  = - advn_rho;
 res_rho = (a1*rho-a2*rhoo-a3*rhooo)/dt - (b1*drhodt + b2*drhodto + b3*drhodtoo);
 
 % volume source and background velocity passed to fluid-mechanics solver
-upd_MFS = - alpha*res_rho;
+upd_MFS = - alpha*res_rho + 0.25*upd_MFS;
 MFS     = MFS + upd_MFS;  % correct volume source term by scaled residual
 
 MFSmean = mean(MFS,'all');
@@ -347,16 +347,16 @@ SOL = [W(:);U(:);P(:)];
 if ~bnchm
 
     % terminal xtal segregation speed
-    wx(:,2:end-1) = d0^2./etasw.*Drhox.*g0;
-
-    % taper towards boundaries if closed segregation top/bot boundaries
+    wx(:,2:end-1) = (1-chiw(:,2:end-1)).*d0^2./etasxw.*Drhox.*g0;
     wx = wx.*bndtaperw;
-
-    % periodic side boundaries
     wx(:,[1 end]) = wx(:,[end-1 2]);
 
     % melt segregation speed
-    wm  = -x_w(:,icx)./m_w(:,icx).*wx;
+    wm(:,2:end-1) = -(1-muw(:,2:end-1)).*d0^2./etasmw.*Drhox.*g0;
+    wm = wm.*bndtaperw;
+    wm(:,[1 end]) = wm(:,[end-1 2]);
+
+    % wm  = -x_w(:,icx)./m_w(:,icx).*wx;
 
     % phase diffusion rates and fluxes
     [dffn_X,qz_dffn_X,qx_dffn_X] = diffus(x,ks,h,[1,2],BCD);
