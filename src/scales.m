@@ -65,7 +65,7 @@ kT0     =  kT  + ke0;
 % times
 tW0     =  D/W0;
 tw0     =  D/w0;
-tk0     =  D^2/kx0;
+tk0     =  D^2/(kT0+ks0+ke0);
 ti0     =  D/W0i;
 txi0    =  rhox0*d0^2/18/eta0;
 t0      =  (1/(ti0+tW0) + 1/tw0 + 1/tk0).^-1;
@@ -92,7 +92,7 @@ Noe0    =  xie0/W0;                     % Mixture-Eddy Noise number
 Nox0    =  xix0/w0;                     % Particle-Eddy Noise number
 Nos0    =  xis0/w0;                     % Particle-Settling Noise number
 Rc0     =  W0/w0;                       % Convection number
-Ra0     =  W0*D0/kx0;                   % Rayleigh number
+Ra0     =  W0*D0/(kT0+ks0+ke0);         % Rayleigh number
 ReD0    =  W0*D0/((eta0+etae0)/rho0);   % Convection Reynolds number
 Red0    =  w0*d0/((eta0+etat0)/rho0);   % Particle Reynolds number
 
