@@ -76,8 +76,8 @@ xq   = max(0,min(1,(T-Tliq)./(Tsol-Tliq)));
 mq   = 1-x;
 
 % get T-dependent phase viscosities
-etam = etam0.*exp(Ea./8.314.*(1./T-1./T0));
-etax = etax0.*exp(Ea./8.314.*(1./T-1./T0));
+etam = etam0.*exp(Ea./8.314.*(1./(T+273.15)-1./(T0+273.15)));
+etax = etax0.*exp(Ea./8.314.*(1./(T+273.15)-1./(T0+273.15)));
 
 % get coefficient contrasts
 kv = permute(cat(3,etax,etam),[3,1,2]);
@@ -134,11 +134,8 @@ xie  = sqrt(((xiew(1:end-1,2:end-1)+xiew(2:end,2:end-1))/2).^2 ...
           + ((xieu(2:end-1,1:end-1)+xieu(2:end-1,2:end))/2).^2);           % eddy noise flux magnitude
 
 % update diffusion parameters
-ke    = (ke + eII.*L0.^2 .* fReL)/2 + kmin;                                                % turbulent eddy diffusivity
-% ks    = vx .*l0;                                                         % segregation diffusivity
-% kx    = (ks + fReL.*ke);                                                 % regularised particle diffusivity 
-% kTe   = kT + fReL.*ke;                                                   % regularised thermal diffusivity
-ks    = (ks + vx .*l0)/2 + kmin;                                                           % xtl segregation diffusivity
+ke    = (ke + eII.*L0.^2 .* fReL + kmin)/2;                                % turbulent eddy diffusivity
+ks    = (ks + vx .*l0 + kmin)/2;                                           % xtl segregation diffusivity
 kx    = ke + ks;
 
 % update viscosities
@@ -152,12 +149,9 @@ etasi = etafx + etat;                                                     % effe
 etamax = min(etai(:)).*etacntr;
 etai   = 1./(1./etamax + 1./etai);
 
-% etamax = min(etasi(:)).*etacntr;
-% etasi  = 1./(1./etamax + 1./etasi);
-
 % iteratively relax viscosity update
-eta   = (etai  + eta )/2;
-etasx = (etasi + etas)/2;
+eta   = (etai  + eta  )/2;
+etasx = (etasi + etasx)/2;
 etasm =  etafm;
 
 % interpolate to staggered nodes
@@ -170,11 +164,11 @@ etasmw = (etafm(icz(1:end-1),:).*etafm(icz(2:end),:)).^0.5;
 % update dimensionless numbers
 ReL = V .*L0./(etamix./rho);
 Rel = vx.*l0./(etamix  ./rho);
-ReD = V .*D0./(eta ./rho);                                                 % Reynolds number on scaled domain length
-Red = vx.*d0./(etas./rho);                                                 % particle Reynolds number
+ReD = V .*D0./(eta  ./rho);                                                % Reynolds number on scaled domain length
+Red = vx.*d0./(etasx./rho);                                                % particle Reynolds number
 Ra  = V .*D0./kx;                                                          % Rayleigh number on scale domain length 
 RaT = V .*D0./kT;                                                          % thermal Rayleigh number on scale domain length 
-Rc  = V./vx;                                                               % particle settling number
+Rc  = V ./vx;                                                              % particle settling number
 Rcool = tautop./(D0./V);                                                   % convective cooling number
 Noe = xie./V;                                                              % mixture-eddy noise flux number
 Nox = xix./vx;                                                             % particle-eddy noise flux number

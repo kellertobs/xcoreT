@@ -39,7 +39,7 @@ bPx       =  2e-11;               % xtal compressibility [1/Pa]
 bPm       =  4e-11;               % melt compressibility [1/Pa]
 Tliq0     =  1450;                % liquidus temperature at P = P0 [C]
 Tsol0     =  1200;                % solidus temperature at P = P0 [C]
-dTr       =  0.1;                 % random T perturbation [K]
+dTr       =  1;                   % random T perturbation [K]
 dTg       =  0;                   % gaussian T perturbation [K]
 taurct    =  1000;                % reaction time [s]
 dTin      =  5;                   % initial temperature above/below liquidus
@@ -48,6 +48,7 @@ rhox0     =  3200;                % xtal density constant [kg/m3]
 cooling   =  'top';               % set boundaries on which cooling/heating is imposed
 cooling_mode = 'radiative';       % switch between radiative and conductive boundary cooling modes
 Tbnd      =  [0,nan];             % boundary rock temperature [C]
+Lbnd      =  0.001;               % thermal boundary layer thickness for conductive cooling/heating [m]
 taubnd    =  1e6;                 % boundary cooling time [s]
 atmos_blanket = 0.1;              % atmospheric thermal blanketing factor [>=1]
 
@@ -56,7 +57,7 @@ CFL       =  0.75;                % (physical) time stepping courant number (mul
 rtol      =  1e-3;                % outer its relative tolerance
 atol      =  1e-9;                % outer its absolute tolerance
 maxit     =  10;                  % maximum outer its
-alpha     =  0.6;                 % iterative step size parameter
+alpha     =  0.5;                 % iterative step size parameter
 gamma     =  1e-3;                % artificial horizontal inertia parameter (only applies if periodic)
 
 

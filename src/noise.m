@@ -90,3 +90,5 @@ Un  = U + xieu;
 
 wxn = wx + xiwx;
 wmn = wm + xiwm;
+uxn = 0  + xiux;
+umn = 0  + xium;

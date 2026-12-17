@@ -49,7 +49,7 @@ rhox0     =  3200;                % xtal density constant [kg/m3]
 cooling   =  'topbot';            % set boundaries on which cooling/heating is imposed
 cooling_mode = 'conductive';      % switch between radiative and conductive boundary cooling modes
 Tbnd      =  [300,300];           % boundary rock temperature [C]
-Lbnd      =  0.001;
+Lbnd      =  0.001;               % thermal boundary layer thickness for conductive cooling/heating [m]
 
 % set numerical model parameters
 CFL       =  1.0;                % (physical) time stepping courant number (multiplies stable step) [0,1]

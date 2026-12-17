@@ -352,17 +352,15 @@ if ~bnchm
     wx(:,[1 end]) = wx(:,[end-1 2]);
 
     % melt segregation speed
-    wm(:,2:end-1) = -(1-muw(:,2:end-1)).*d0^2./etasmw.*Drhox.*g0;
+    wm(:,2:end-1) = (1-muw(:,2:end-1)).*d0^2./etasmw.*Drhom.*g0;
     wm = wm.*bndtaperw;
     wm(:,[1 end]) = wm(:,[end-1 2]);
 
     % wm  = -x_w(:,icx)./m_w(:,icx).*wx;
 
     % phase diffusion rates and fluxes
-    [dffn_X,qz_dffn_X,qx_dffn_X] = diffus(x,ks,h,[1,2],BCD);
+    [dffn_X,wdx,udx] = diffus(x,ks,h,[1,2],BCD);
 
-    wdx =  qz_dffn_X;
-    udx =  qx_dffn_X;
     wdm = -qz_dffn_X.*x_w(:,icx)./m_w(:,icx);
     udm = -qx_dffn_X.*x_u(icz,:)./m_u(icz,:);
 
@@ -371,9 +369,9 @@ if ~bnchm
 
     % update phase velocities
     Wx  = Wn + wxn + wdx;  % xtl z-velocity
-    Ux  = Un + 0   + udx;  % xtl x-velocity
+    Ux  = Un + uxn + udx;  % xtl x-velocity
     Wm  = Wn + wmn + wdm;  % mlt z-velocity
-    Um  = Un + 0   + udm;  % mlt x-velocity
+    Um  = Un + umn + udm;  % mlt x-velocity
     
 end
 

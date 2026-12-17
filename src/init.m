@@ -190,7 +190,7 @@ xis    = 0.*x;  xie = 0.*x;
 exx    = 0.*x;  ezz = 0.*x;  exz = zeros(Nz-1,Nx-1);  eII = 0.*x;  
 txx    = 0.*x;  tzz = 0.*x;  txz = zeros(Nz-1,Nx-1);  tII = 0.*x; 
 eta    = etam0 + zeros(Nz,Nx);
-etas   = etam0 + zeros(Nz,Nx);
+etasx  = etam0 + zeros(Nz,Nx);
 MFS    = 0.*x; 
 ke     = 0.*x;
 ks     = 0.*x;
@@ -237,12 +237,11 @@ for i = 1:100
     switch cooling_mode
         case 'radiative'
             tautop = abs(sum((Tbnd(1)-T(:)).*rho(:).*cP(:).*topshape(:).*h^2)./sum(5.67e-8.*(T(1,:)+273.15).^4.*h))*atmos_blanket; % radiative cooling
-            taubnd = 1e32*tautop;
+            taubot = abs(sum((Tbnd(2)-T(:)).*rho(:).*cP(:).*botshape(:).*h^2)./sum(4.*(Tbnd(2)-T(1,:))./Lbnd.*h));
 
         case 'conductive'
             tautop = abs(sum((Tbnd(1)-T(:)).*rho(:).*cP(:).*topshape(:).*h^2)./sum(4.*(Tbnd(1)-T(1,:))./Lbnd.*h));
-            taubnd = tautop;
-
+            taubot = abs(sum((Tbnd(2)-T(:)).*rho(:).*cP(:).*botshape(:).*h^2)./sum(4.*(Tbnd(2)-T(1,:))./Lbnd.*h));
     end
 
     update;
@@ -288,7 +287,7 @@ if restart
     end
     if exist(name,'file')
         fprintf('\n  restart from %s \n\n',name);
-        load(name,'U','W','P','x','m','chi','mu','s','T','Tp','S','X','M','dXdt','drhodt','dSdt','Gx','rho','eta','etas','ke','ks','kx','Ra','RaT','ReD','Red','Rc','Noe','Nos','Nox','dt','time','step','MFS','wx','wm','psie','psix','psis','xisw','xisu','xiew','xieu','xixw','xixu');
+        load(name,'U','W','P','x','m','chi','mu','s','T','Tp','S','X','M','dXdt','drhodt','dSdt','Gx','rho','eta','etasx','etasm','ke','ks','kx','Ra','RaT','ReD','Red','Rc','Noe','Nos','Nox','dt','time','step','MFS','wx','wm','psie','psix','psis','xisw','xisu','xiew','xieu','xixw','xixu');
         name = [outdir,'/',runID,'/',runID,'_HST'];
         load(name,'HST');
 

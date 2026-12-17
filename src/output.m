@@ -146,8 +146,8 @@ set(fh2,'CurrentAxes',ax(23));
 imagesc(Xsc,Zsc,-wx(2:end-1,2:end-1)/wxsc); axis ij equal tight; box on; cb = colorbar;
 set(cb,TL{:},TS{:}); set(gca,TL{:},TS{:}); title(['$\Delta W_x$ [',wun,']'],TX{:},FS{:}); ylabel(['Depth [',sun,']'],TX{:},FS{:});  xlabel(['Width [',sun,']'],TX{:},FS{:});
 set(fh2,'CurrentAxes',ax(24));
-imagesc(Xsc,Zsc,log10(etas/(esc+etsc))); axis ij equal tight; box on; cb = colorbar;
-set(cb,TL{:},TS{:}); set(gca,TL{:},TS{:}); title(['$\eta_s$ [',eun,']'],TX{:},FS{:}); set(gca,'YTickLabel',[]); xlabel(['Width [',sun,']'],TX{:},FS{:});
+imagesc(Xsc,Zsc,-wm(2:end-1,2:end-1)/wxsc); axis ij equal tight; box on; cb = colorbar;
+set(cb,TL{:},TS{:}); set(gca,TL{:},TS{:}); title(['$\Delta W_m$ [',wun,']'],TX{:},FS{:}); set(gca,'YTickLabel',[]); xlabel(['Width [',sun,']'],TX{:},FS{:});
 
 % plot phase and eddy diffusivities, Ra and Re numbers in Fig. 3
 set(0,'CurrentFigure',fh3)
@@ -255,18 +255,21 @@ legend('$\kappa_e$','$\kappa_s$','$\kappa_x$','$\kappa_T$',TX{:},TS{:},'Location
 title(['Diffusivity [',kun,']'],TX{:},FS{1},14);
 
 subplot(1,5,5)
-semilogx(geomean(eta   ./(esc+eesc),2),Zc./ssc,'LineWidth',1.5,'Color',CL(1,:)); axis ij tight; box on; hold on
-semilogx(geomean(etas  ./(esc+etsc),2),Zc./ssc,'LineWidth',1.5,'Color',CL(2,:));
+semilogx(geomean(eta   ./(esc+eesc),2),Zc./ssc,'LineWidth',1.5,'Color',CL(4,:)); axis ij tight; box on; hold on
+semilogx(geomean(etasx ./(esc+etsc),2),Zc./ssc,'LineWidth',1.5,'Color',CL(1,:));
+semilogx(geomean(etasm ./(esc+etsc),2),Zc./ssc,'LineWidth',1.5,'Color',CL(2,:));
 semilogx(geomean(etamix./ esc      ,2),Zc./ssc,'LineWidth',1.5,'Color',CL(3,:));
-semilogx(min(eta   ./(esc+eesc),[],2),Zc./ssc,':','LineWidth',0.75,'Color',CL(1,:));
-semilogx(max(eta   ./(esc+eesc),[],2),Zc./ssc,':','LineWidth',0.75,'Color',CL(1,:));
-semilogx(min(etas  ./(esc+etsc),[],2),Zc./ssc,':','LineWidth',0.75,'Color',CL(2,:));
-semilogx(max(etas  ./(esc+etsc),[],2),Zc./ssc,':','LineWidth',0.75,'Color',CL(2,:));
+semilogx(min(eta   ./(esc+eesc),[],2),Zc./ssc,':','LineWidth',0.75,'Color',CL(4,:));
+semilogx(max(eta   ./(esc+eesc),[],2),Zc./ssc,':','LineWidth',0.75,'Color',CL(4,:));
+semilogx(min(etasx ./(esc+etsc),[],2),Zc./ssc,':','LineWidth',0.75,'Color',CL(1,:));
+semilogx(max(etasx ./(esc+etsc),[],2),Zc./ssc,':','LineWidth',0.75,'Color',CL(1,:));
+semilogx(min(etasm ./(esc+etsc),[],2),Zc./ssc,':','LineWidth',0.75,'Color',CL(2,:));
+semilogx(max(etasm ./(esc+etsc),[],2),Zc./ssc,':','LineWidth',0.75,'Color',CL(2,:));
 semilogx(min(etamix./ esc      ,[],2),Zc./ssc,':','LineWidth',0.75,'Color',CL(3,:));
 semilogx(max(etamix./ esc      ,[],2),Zc./ssc,':','LineWidth',0.75,'Color',CL(3,:));
 
 set(gca,TL{:},FS{:})
-legend('$\eta$','$\eta_s$','$\bar{\eta}$',TX{:},TS{:},'Location','east')
+legend('$\eta$','$\eta_{s,x}$','$\eta_{s,m}$','$\bar{\eta}$',TX{:},TS{:},'Location','east')
 title(['Viscosity [',eun,']'],TX{:},FS{1},14);
 
 % plot model history
@@ -372,9 +375,9 @@ if save_op && ~restart
     print(fh14,name,'-dpng','-r300','-image');
 
     name = [outdir,'/',runID,'/',runID,'_',num2str(floor(step/nop))];
-    save(name,'U','W','P','x','m','chi','mu','s','T','Tp','S','X','M','dXdt','drhodt','dSdt','Gx','rho','eta','etas','ke','ks','kx','Ra','RaT','ReD','Red','Rc','Noe','Nos','Nox','dt','time','step','MFS','wx','wm','psie','psix','psis','xisw','xisu','xiew','xieu','xixw','xixu');
+    save(name,'U','W','P','x','m','chi','mu','s','T','Tp','S','X','M','dXdt','drhodt','dSdt','Gx','rho','eta','etasx','etasm','ke','ks','kx','Ra','RaT','ReD','Red','Rc','Noe','Nos','Nox','dt','time','step','MFS','wx','wm','psie','psix','psis','xisw','xisu','xiew','xieu','xixw','xixu');
     name = [outdir,'/',runID,'/',runID,'_cont'];
-    save(name,'U','W','P','x','m','chi','mu','s','T','Tp','S','X','M','dXdt','drhodt','dSdt','Gx','rho','eta','etas','ke','ks','kx','Ra','RaT','ReD','Red','Rc','Noe','Nos','Nox','dt','time','step','MFS','wx','wm','psie','psix','psis','xisw','xisu','xiew','xieu','xixw','xixu');
+    save(name,'U','W','P','x','m','chi','mu','s','T','Tp','S','X','M','dXdt','drhodt','dSdt','Gx','rho','eta','etasx','etasm','ke','ks','kx','Ra','RaT','ReD','Red','Rc','Noe','Nos','Nox','dt','time','step','MFS','wx','wm','psie','psix','psis','xisw','xisu','xiew','xieu','xixw','xixu');
     name = [outdir,'/',runID,'/',runID,'_HST'];
     save(name,'HST');
 

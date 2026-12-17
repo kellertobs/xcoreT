@@ -10,8 +10,8 @@ tic;
 
 % phase diffusion rates and fluxes
 [diff_ST,qz_dffn_ST,qx_dffn_ST] = diffus(T    ,kT.*rho.*cP./T,h,[1,2],BCD);
-[diff_Sm,qz_dffn_Sm,qx_dffn_Sm] = diffus(m.*sm,rho.*ke       ,h,[1,2],BCD);
-[diff_Sx,qz_dffn_Sx,qx_dffn_Sx] = diffus(x.*sx,rho.*ke       ,h,[1,2],BCD);
+[diff_Sm,qz_dffn_Sm,qx_dffn_Sm] = diffus(m.*sm,ke.*rho       ,h,[1,2],BCD);
+[diff_Sx,qz_dffn_Sx,qx_dffn_Sx] = diffus(x.*sx,ke.*rho       ,h,[1,2],BCD);
 
 diff_S    =    diff_ST +    diff_Sm +    diff_Sx;
 qz_dffn_S = qz_dffn_ST + qz_dffn_Sm + qz_dffn_Sx;
@@ -21,16 +21,15 @@ qx_dffn_S = qx_dffn_ST + qx_dffn_Sm + qx_dffn_Sx;
 switch cooling_mode
     case 'radiative'
         tautop = abs(sum((Tbnd(1)-T(:)).*rho(:).*cP(:).*topshape(:).*h^2)./sum(5.67e-8.*(T(1,:)+273.15).^4.*h))*atmos_blanket; % radiative cooling
-        taubnd = 1e32*tautop;
+        taubot = abs(sum((Tbnd(2)-T(:)).*rho(:).*cP(:).*botshape(:).*h^2)./sum(4.*(Tbnd(2)-T(1,:))./Lbnd.*h));
 
     case 'conductive'
         tautop = abs(sum((Tbnd(1)-T(:)).*rho(:).*cP(:).*topshape(:).*h^2)./sum(4.*(Tbnd(1)-T(1,:))./Lbnd.*h));
-        taubnd = tautop;
-
+        taubot = abs(sum((Tbnd(2)-T(:)).*rho(:).*cP(:).*botshape(:).*h^2)./sum(4.*(Tbnd(2)-T(1,:))./Lbnd.*h));
 end
 bnd_S = 0*S;
 if ~isnan(Tbnd(1)); bnd_S = bnd_S + (Tbnd(1)-T).*rho.*cP./(T+273.15)./(tautop + dt).*topshape; end
-if ~isnan(Tbnd(2)); bnd_S = bnd_S + (Tbnd(2)-T).*rho.*cP./(T+273.15)./(taubnd + dt).*botshape; end
+if ~isnan(Tbnd(2)); bnd_S = bnd_S + (Tbnd(2)-T).*rho.*cP./(T+273.15)./(taubot + dt).*botshape; end
 
 % total rates of change
 dSdt  = - advn_Sx - advn_Sm + diff_S + bnd_S;
@@ -55,11 +54,15 @@ sm  = si(:,:,1);  sx  = si(:,:,2);
 [advn_M,qz_advn_M,qx_advn_M] = advect(M,Um(2:end-1,:),Wm(:,2:end-1),h,{ADVN,''},[1,2],BCA);
 advn_rho = advn_X+advn_M;
 
+% phase diffusion rates and fluxes
+[diff_X,qz_dffn_X,qx_dffn_X] = diffus(x,ke.*rho,h,[1,2],BCD);
+[diff_M,qz_dffn_M,qx_dffn_M] = diffus(m,ke.*rho,h,[1,2],BCD);
+
 % boundary phase change rate
 Gx  = (xq-x).*rho./(taurct + 3*dt);
 
 % total rates of change
-dXdt  = - advn_X + Gx;
+dXdt  = - advn_X + diff_X + Gx;
 
 % residual of phase density evolution
 res_X = (a1*X-a2*Xo-a3*Xoo) - (b1*dXdt + b2*dXdto + b3*dXdtoo)*dt;

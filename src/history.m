@@ -23,9 +23,11 @@ dsumSdt =  sum(sum(bnd_S*h*h*1)) ...
         +  sum(qz_advn_Sm(1,2:end-1)*h*1) - sum(qz_advn_Sm(end,2:end-1)*h*1) ...
         +  sum(qz_dffn_S (1,2:end-1)*h*1) - sum(qz_dffn_S (end,2:end-1)*h*1);  % [kg/s]
 dsumMdt =  sum(sum(-Gx*h*h*1)) ...
-        +  sum(qz_advn_M(1,2:end-1)*h*1) - sum(qz_advn_M(end,2:end-1)*h*1);  % [kg/s]
+        +  sum(qz_advn_M(1,2:end-1)*h*1) - sum(qz_advn_M(end,2:end-1)*h*1) ...
+        +  sum(qz_dffn_M(1,2:end-1)*h*1) - sum(qz_dffn_M(end,2:end-1)*h*1);  % [kg/s]
 dsumXdt =  sum(sum( Gx*h*h*1)) ...
-        +  sum(qz_advn_X(1,2:end-1)*h*1) - sum(qz_advn_X(end,2:end-1)*h*1);  % [kg/s]
+        +  sum(qz_advn_X(1,2:end-1)*h*1) - sum(qz_advn_X(end,2:end-1)*h*1) ...
+        +  sum(qz_dffn_X(1,2:end-1)*h*1) - sum(qz_dffn_X(end,2:end-1)*h*1);  % [kg/s]
 dsumBdt = dsumMdt + dsumXdt;
 
 
@@ -126,16 +128,20 @@ HST.etae(stp,1) = min(etae(:));
 HST.etae(stp,2) = geomean(etae(:));
 HST.etae(stp,3) = max(etae(:));
 
-HST.etas(stp,1) = min(etas(:));
-HST.etas(stp,2) = geomean(etas(:));
-HST.etas(stp,3) = max(etas(:));
-
 HST.etat(stp,1) = min(etat(:));
 HST.etat(stp,2) = geomean(etat(:));
 HST.etat(stp,3) = max(etat(:));
 
+HST.etasx(stp,1) = min(etasx(:));
+HST.etasx(stp,2) = geomean(etasx(:));
+HST.etasx(stp,3) = max(etasx(:));
+
+HST.etasm(stp,1) = min(etasm(:));
+HST.etasm(stp,2) = geomean(etasm(:));
+HST.etasm(stp,3) = max(etasm(:));
+
 HST.qheat(stp,1) = abs(sum((Tbnd(1)-T(:)).*rho(:).*cP./(tautop + dt).*topshape(:).*h^2)/L);
-HST.qheat(stp,2) = abs(sum((Tbnd(2)-T(:)).*rho(:).*cP./(tautop + dt).*botshape(:).*h^2)/L);
+HST.qheat(stp,2) = abs(sum((Tbnd(2)-T(:)).*rho(:).*cP./(taubot + dt).*botshape(:).*h^2)/L);
 
 switch cooling_mode
     case 'radiative'
