@@ -9,9 +9,9 @@ tic;
 [advn_Sm,qz_advn_Sm,qx_advn_Sm] = advect(M.*sm,Um(2:end-1,:),Wm(:,2:end-1),h,{ADVN,''},[1,2],BCA);
 
 % phase diffusion rates and fluxes
-[diff_ST,qz_dffn_ST,qx_dffn_ST] = diffus(T    ,kT.*rho.*cP./T,h,[1,2],BCD);
-[diff_Sm,qz_dffn_Sm,qx_dffn_Sm] = diffus(m.*sm,ke.*rho       ,h,[1,2],BCD);
-[diff_Sx,qz_dffn_Sx,qx_dffn_Sx] = diffus(x.*sx,ke.*rho       ,h,[1,2],BCD);
+[diff_ST,qz_dffn_ST,qx_dffn_ST] = diffus(T    ,kT.*rho.*cP./TK,h,[1,2],BCD);
+[diff_Sm,qz_dffn_Sm,qx_dffn_Sm] = diffus(m.*sm,ke.*rho        ,h,[1,2],BCD);
+[diff_Sx,qz_dffn_Sx,qx_dffn_Sx] = diffus(x.*sx,ke.*rho        ,h,[1,2],BCD);
 
 diff_S    =    diff_ST +    diff_Sm +    diff_Sx;
 qz_dffn_S = qz_dffn_ST + qz_dffn_Sm + qz_dffn_Sx;
@@ -20,7 +20,7 @@ qx_dffn_S = qx_dffn_ST + qx_dffn_Sm + qx_dffn_Sx;
 % boundary cooling rate
 switch cooling_mode
     case 'radiative'
-        tautop = abs(sum((Tbnd(1)-T(:)).*rho(:).*cP(:).*topshape(:).*h^2)./sum(5.67e-8.*(T(1,:)+273.15).^4.*h))*atmos_blanket; % radiative cooling
+        tautop = abs(sum((Tbnd(1)-T(:)).*rho(:).*cP(:).*topshape(:).*h^2)./sum(5.67e-8.*TK(1,:).^4.*h))*atmos_blanket; % radiative cooling
         taubot = abs(sum((Tbnd(2)-T(:)).*rho(:).*cP(:).*botshape(:).*h^2)./sum(4.*(Tbnd(2)-T(1,:))./Lbnd.*h));
 
     case 'conductive'
@@ -28,8 +28,8 @@ switch cooling_mode
         taubot = abs(sum((Tbnd(2)-T(:)).*rho(:).*cP(:).*botshape(:).*h^2)./sum(4.*(Tbnd(2)-T(1,:))./Lbnd.*h));
 end
 bnd_S = 0*S;
-if ~isnan(Tbnd(1)); bnd_S = bnd_S + (Tbnd(1)-T).*rho.*cP./(T+273.15)./(tautop + dt).*topshape; end
-if ~isnan(Tbnd(2)); bnd_S = bnd_S + (Tbnd(2)-T).*rho.*cP./(T+273.15)./(taubot + dt).*botshape; end
+if ~isnan(Tbnd(1)); bnd_S = bnd_S + (Tbnd(1)-T).*rho.*cP./TK./(tautop + dt).*topshape; end
+if ~isnan(Tbnd(2)); bnd_S = bnd_S + (Tbnd(2)-T).*rho.*cP./TK./(taubot + dt).*botshape; end
 
 % total rates of change
 dSdt  = - advn_Sx - advn_Sm + diff_S + bnd_S;
@@ -45,7 +45,8 @@ s     = S./rho;
 % get temperature from entropy
 [Tp,~ ] = StoT(Tp,s,0*Pt,cat(3,m,x,0.*x),[cP;cP;cP],[aT;aT;aT],[bPm;bPx;bPx],cat(3,rhom0,rhox0,rhox0),[Dsm;0;0],T0,P0);
 [T ,si] = StoT(T,s,   Pt,cat(3,m,x,0.*x),[cP;cP;cP],[aT;aT;aT],[bPm;bPx;bPx],cat(3,rhom0,rhox0,rhox0),[Dsm;0;0],T0,P0);
-sm  = si(:,:,1);  sx  = si(:,:,2);
+TK      = T+273.15;
+sm      = si(:,:,1);  sx  = si(:,:,2);
 
 %***  update phase fraction densities
 
