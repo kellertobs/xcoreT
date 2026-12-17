@@ -10,8 +10,8 @@ tic;
 
 % phase diffusion rates and fluxes
 [diff_ST,qz_dffn_ST,qx_dffn_ST] = diffus(T    ,kT.*rho.*cP./TK,h,[1,2],BCD);
-[diff_Sm,qz_dffn_Sm,qx_dffn_Sm] = diffus(m.*sm,ke.*rho        ,h,[1,2],BCD);
-[diff_Sx,qz_dffn_Sx,qx_dffn_Sx] = diffus(x.*sx,ke.*rho        ,h,[1,2],BCD);
+[diff_Sm,qz_dffn_Sm,qx_dffn_Sm] = diffus(m.*sm,ke.*rho          ,h,[1,2],BCD);
+[diff_Sx,qz_dffn_Sx,qx_dffn_Sx] = diffus(x.*sx,ke.*rho          ,h,[1,2],BCD);
 
 diff_S    =    diff_ST +    diff_Sm +    diff_Sx;
 qz_dffn_S = qz_dffn_ST + qz_dffn_Sm + qz_dffn_Sx;
