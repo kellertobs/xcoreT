@@ -218,16 +218,17 @@ Tliq = Tliq0 + (0.75*(1/rhom0-1./rhox0)./Dsm.*rhom0.*g0.*ZZ);
 Tsol = Tsol0 + (     (1/rhom0-1./rhox0)./Dsm.*rhom0.*g0.*ZZ);
 Tp   = Tliq0 .* (1+dTr.*rp/T0+dTg.*gp/T0);
 T    = (Tp+273.15).*exp(aT./rho./cP.*(Pt-P0)) - 273.15;
+TK   = T + 273.15;
 for i = 1:100
     % T   = Tliq + dTin.*(1-ZZ./D) + dTr.*rp;
     % Tp  = (T+273.15)./exp(aT./rho./cP.*(Pt-P0)) - 273.15;
     Tp  = Tp + (max(Tliq(:)+dTin)-max(T(:)));
-    T   = (T+273.15).*exp(aT./rho./cP.*(Pt-P0)) - 273.15;
+    T   = TK.*exp(aT./rho./cP.*(Pt-P0)) - 273.15;
     sm  = cP.*log((Tp+273.15)./(T0+273.15)) + Dsm;
     sx  = cP.*log((Tp+273.15)./(T0+273.15));
     s   =  x.*sx + m.*sm;
     [T ,si] = StoT(T,s,Pt,cat(3,m,x,0.*x),[cP;cP;cP],[aT;aT;aT],[bPm;bPx;bPx],cat(3,rhom0,rhox0,rhox0),[Dsm;0;0],T0,P0);
-
+    TK  = T + 273.15;
     T0  = min(T(:));
 
     X = rho.*x;  Xo = X;  res_X = 0.*X;
@@ -236,7 +237,7 @@ for i = 1:100
 
     switch cooling_mode
         case 'radiative'
-            tautop = abs(sum((Tbnd(1)-T(:)).*rho(:).*cP(:).*topshape(:).*h^2)./sum(5.67e-8.*(T(1,:)+273.15).^4.*h))*atmos_blanket; % radiative cooling
+            tautop = abs(sum((Tbnd(1)-T(:)).*rho(:).*cP(:).*topshape(:).*h^2)./sum(5.67e-8.*TK(1,:).^4.*h))*atmos_blanket; % radiative cooling
             taubot = abs(sum((Tbnd(2)-T(:)).*rho(:).*cP(:).*botshape(:).*h^2)./sum(4.*(Tbnd(2)-T(1,:))./Lbnd.*h));
 
         case 'conductive'

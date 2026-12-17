@@ -76,8 +76,8 @@ xq   = max(0,min(1,(T-Tliq)./(Tsol-Tliq)));
 mq   = 1-x;
 
 % get T-dependent phase viscosities
-etam = etam0.*exp(Ea./8.314.*(1./(T+273.15)-1./(T0+273.15)));
-etax = etax0.*exp(Ea./8.314.*(1./(T+273.15)-1./(T0+273.15)));
+etam = etam0.*exp(Ea./8.314.*(1./TK-1./(T0+273.15)));
+etax = etax0.*exp(Ea./8.314.*(1./TK-1./(T0+273.15)));
 
 % get coefficient contrasts
 kv = permute(cat(3,etax,etam),[3,1,2]);
